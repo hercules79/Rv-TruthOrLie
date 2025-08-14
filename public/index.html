@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truth or Lie Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    async function loadTargets() {
+      const res = await fetch('/api/targets');
+      const data = await res.json();
+      const select = document.getElementById('target');
+      select.innerHTML = '';
+      if (!data.targets || data.targets.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No targets. @ mention the bot in a channel or chat first.';
+        select.appendChild(opt);
+        select.disabled = true;
+        return;
+      }
+      select.disabled = false;
+      for (const t of data.targets) {
+        const opt = document.createElement('option');
+        opt.value = t.targetId;
+        opt.textContent = t.targetId;
+        select.appendChild(opt);
+      }
+    }
+
+    async function createSession(event) {
+      event.preventDefault();
+      const payload = {
+        targetId: document.getElementById('target').value,
+        colleagueName: document.getElementById('name').value,
+        photoUrl: document.getElementById('photo').value,
+        storyA: document.getElementById('a').value,
+        storyB: document.getElementById('b').value,
+        storyC: document.getElementById('c').value,
+        votingWindowMs: Number(document.getElementById('window').value || 5000)
+      };
+      const res = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      const status = document.getElementById('status');
+      if (data.ok) {
+        status.textContent = 'Session started! Summary will post after voting window.';
+      } else {
+        status.textContent = 'Error: ' + (data.error || 'Unknown error');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadTargets);
+  </script>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+    form { max-width: 720px; display: grid; grid-template-columns: 1fr 2fr; gap: 12px 16px; }
+    label { align-self: center; }
+    input, textarea, select { padding: 8px; font-size: 14px; }
+    textarea { min-height: 60px; }
+    .full { grid-column: 1 / -1; }
+    button { padding: 10px 16px; font-weight: 600; }
+    .tip { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Truth or Lie - Admin</h1>
+  <p class="tip">To enable a target, @ mention the bot in the channel first, or send it any message.</p>
+  <form onsubmit="createSession(event)">
+    <label for="target">Target conversation</label>
+    <select id="target"></select>
+
+    <label for="name">Colleague name</label>
+    <input id="name" placeholder="Full name" required />
+
+    <label for="photo">Photo URL</label>
+    <input id="photo" placeholder="https://..." />
+
+    <label for="a">Story A</label>
+    <textarea id="a" required></textarea>
+
+    <label for="b">Story B</label>
+    <textarea id="b" required></textarea>
+
+    <label for="c">Story C</label>
+    <textarea id="c" required></textarea>
+
+    <label for="window">Voting window (ms)</label>
+    <input id="window" type="number" value="5000" />
+
+    <div class="full">
+      <button type="submit">Start Session</button>
+      <span id="status" style="margin-left:12px"></span>
+    </div>
+  </form>
+</body>
+</html>
+
+

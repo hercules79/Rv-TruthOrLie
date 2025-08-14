@@ -1,0 +1,8 @@
+Server, bot logic, in-memory store, Adaptive Cards, admin page, Teams manifest, and README are added.
+Fixed package.json conflict and installed dependencies.
+Dev server started in the background on port 3978.
+Next steps:
+Expose locally (ngrok or Dev Tunnels) and set PUBLIC_BASE_URL.
+Register a Bot and point its messaging endpoint to https://YOUR_PUBLIC_HOST/api/messages.
+Update and upload the Teams app manifest, then add the app to a Team.
+In a channel, @ mention the bot once to register the conversation. Open the admin page (/index.html), select the target, and start a session.
